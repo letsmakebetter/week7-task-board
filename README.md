@@ -48,3 +48,10 @@ Open http://localhost:3000. Useful commands: `npm run typecheck` and `npm run bu
 | List page | app/tasks/page.tsx |
 | Detail page | app/tasks/[id]/page.tsx |
 | Form and card (client) | components/ |
+
+## Students
+
+| Student | Student number |
+|---|---|
+| huseyınkasikci | 2303060012 |
+| __________________ | __________________ |

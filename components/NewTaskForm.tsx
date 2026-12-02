@@ -11,14 +11,18 @@ export function NewTaskForm() {
   return (
     <form action={formAction}>
       <label htmlFor="title">Task title</label>
-      <input id="title" name="title" />
+      <input id="title" name="title" aria-describedby="title-error" />
+      <p id="title-error" role="status" aria-live="polite" className="error">
+        {state.errors.title?.[0]}
+      </p>
 
       <label htmlFor="note">Note (optional)</label>
-      <input id="note" name="note" />
+      <input id="note" name="note" aria-describedby="note-error" />
+      <p id="note-error" role="status" aria-live="polite" className="error">
+        {state.errors.note?.[0]}
+      </p>
 
       <button type="submit">Add task</button>
-      {state.errors.title?.map((error) => <p key={error}>{error}</p>)}
-      {state.errors.note?.map((error) => <p key={error}>{error}</p>)}
       {state.ok && <p>Task added.</p>}
     </form>
   );
