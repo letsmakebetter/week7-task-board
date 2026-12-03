@@ -1,6 +1,7 @@
 'use client';
 import { useFormState } from 'react-dom';
 import { createTask } from '@/app/tasks/actions';
+import { SubmitButton } from '@/components/SubmitButton';
 
 export function NewTaskForm() {
   const [state, formAction] = useFormState(createTask, {
@@ -22,7 +23,7 @@ export function NewTaskForm() {
         {state.errors.note?.[0]}
       </p>
 
-      <button type="submit">Add task</button>
+      <SubmitButton />
       {state.ok && <p>Task added.</p>}
     </form>
   );

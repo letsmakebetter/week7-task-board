@@ -1,50 +1,35 @@
-# Bug Fix Notes
+# Task Board Bug Notes
 
-I used the lab steps to find where each problem happened and fix its cause.
+These notes explain each bug, its cause, the fix, and how to check it.
 
-## 1. Task card caused a server error
+## Fixed bugs
 
-- **Symptom:** The tasks page showed a server error.
-- **Boundary:** Server to client.
-- **Cause:** `TaskCard` uses React state to show or hide a note, so it needs to run as a client component.
-- **Fix:** I added `'use client'` to `components/TaskCard.tsx`.
+| Problem | Boundary | Cause | Fix | Commit message |
+|---|---|---|---|---|
+| The task list showed a server error. | Server to client | `TaskCard` uses React state, so it must run in the browser. | Added `'use client'` to `TaskCard`. | `Complete task board core and stretch fixes` |
+| A new task did not appear in the list. | Browser to server | The form did not call the Server Action, and the title input had no `name`. | Connected the form to `createTask` and added `name="title"`. | `Complete task board core and stretch fixes` |
+| A blank note was rejected. | Input to schema | A blank input is sent as an empty string. | The schema now accepts a blank or whitespace-only note as `undefined`. | `Complete task board core and stretch fixes` |
+| A task detail page showed 404. | URL to store | The task ID in the URL is text, but the store expects a number. | Convert the ID to a number before calling `store.get`. | `Complete task board core and stretch fixes` |
+| The task list did not update after adding a task. | Store to screen | The `/tasks` page was not revalidated after saving. | Call `revalidatePath('/tasks')` after saving the task. | `Revalidate task list and disable submit while saving` |
 
-## 2. New tasks did not reach the store
+## Checks
 
-- **Symptom:** Clicking Add task only changed the form's local list. The task was not added to the tasks page.
-- **Boundary:** Browser to server.
-- **Cause:** The form handled submit in the browser and did not call the Server Action. The title input also had no `name`.
-- **Fix:** I connected the form to `createTask` with `useFormState`, gave the title input `name="title"`, and removed the local-only submit behavior.
+| Check | Steps | Expected result | Result |
+|---|---|---|---|
+| Open the page and add a task | Open `/tasks`, enter a title and note, then select **Add task**. | The task appears in the list without a manual refresh. | Pass |
+| Refresh the page | Press F5 after adding a task. | The task stays in the list. | Pass |
+| Empty title | Leave the title blank and select **Add task**. | A title error appears below the field. | Pass |
+| Blank note | Enter a title, leave the note blank, and add the task. | The task is added without a note error. | Pass |
+| Task details | Select a task title. | The detail page shows the task name, status, and **Back to tasks** link. | Pass |
+| Keyboard use | Reload the page, use Tab to focus the title, type a task, tab to the button, and press Enter. | The task is added, and the title, note, and button show keyboard focus. | Pass |
+| Pending button | Add a temporary 1.5-second delay to the action, then add a task and double-click quickly. | The button shows `Adding...`, becomes disabled, and only one task is added. The temporary delay is removed after the check. | Pass |
+| Accessible error | Submit an empty title and inspect the field and error attributes. | The error uses `role="status"` and `aria-live="polite"`; the field links to it with `aria-describedby`. | Pass |
+| Empty list | Temporarily clear the starting tasks and reload the page. | The page shows “No tasks yet.” The starting tasks are restored after the check. | Pass |
+| Loading message | Temporarily delay `store.all()` by 1.5 seconds and reload the page. | “Loading tasks...” appears while the data loads. The delay is removed after the check. | Pass |
 
-## 3. An empty note was rejected
+## Final checks
 
-- **Symptom:** The form said "Note cannot be empty" even though the note is optional.
-- **Boundary:** Input to schema.
-- **Cause:** A blank input is sent as an empty string. The schema treated it as a note that failed the minimum length check.
-- **Fix:** I made the schema convert an empty or whitespace-only note to `undefined`. A note can now be left blank.
-
-## 4. Task detail pages showed a 404
-
-- **Symptom:** Clicking a task title opened a 404 page.
-- **Boundary:** URL to store lookup.
-- **Cause:** The task ID from the URL is a string, but the store looks up tasks using a number.
-- **Fix:** I changed the route parameter type to `string` and converted it with `Number(params.id)` before calling `store.get`.
-
-## Checks I ran
-
-- Added a task and saw it in the list, including its note.
-- Refreshed the page and confirmed the task stayed in the list.
-- Submitted an empty title and saw the required-title error.
-- Left the optional note blank and added a task.
-- Clicked a task title and opened its detail page.
-- Used Tab and Enter to add a task, and saw the visible focus outline.
-- Ran `npm run typecheck` and `npm run build`; both completed successfully.
-
-## Stretch improvements
-
-- Linked title and note error messages to their inputs with `aria-describedby`.
-- Added `role="status"` and `aria-live="polite"` so assistive technology can announce errors.
-- Added an empty-list message to the tasks page.
-- Added a loading message while the tasks page is loading.
-
-The Stretch features are implemented. I still need to check the error description in the browser's Accessibility panel, and temporarily empty the store and delay `store.all()` to see the empty and loading states. I will remove those temporary changes after checking them.
+- `npm run typecheck` passed.
+- `npm run build` passed.
+- Temporary test delays and the empty starting list were removed.
+- Tasks are stored in memory. Restarting the development server clears tasks added during testing.
